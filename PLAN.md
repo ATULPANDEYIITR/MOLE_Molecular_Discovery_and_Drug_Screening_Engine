@@ -11,17 +11,17 @@
 - [x] Add unit, I/O, and CLI integration tests.
 - [x] Add Python packaging, dependency declarations, and a CI workflow.
 - [x] Document installation, usage, configuration, architecture, limitations, and troubleshooting.
-- [ ] Confirm the first GitHub Actions run on the updated default branch.
-- [ ] Perform a fresh network clone and verify the README workflow in an unrestricted environment.
-- [ ] Create and push the `backup-before-agent` tag when a tag-creation operation is available.
+- [x] Confirm GitHub Actions CI passes on Python 3.10, 3.11, 3.12, and 3.13.
+- [ ] Perform a separate manual fresh clone and follow the README in an unrestricted local environment. GitHub Actions successfully checked out the pushed commit and completed install, lint, test, package-build, and CLI checks.
+- [ ] Create and push the `backup-before-agent` tag when a tag-creation operation is available. The `backup-before-agent` branch already preserves the original commit.
 
 ## Prioritized milestones
 
 1. **Core engine:** RDKit SMILES parsing, descriptors, structural filters, ranking.
 2. **Data workflow:** bounded CSV import, invalid-row retention, CSV/JSON output.
-3. **Quality:** unit and CLI tests, linting, package build, CI matrix.
-4. **Operations:** complete README, changelog, environment example, ignore rules, progress tracking.
-5. **Release:** verify remote CI and fresh-clone instructions, then tag a release only after all checks pass.
+3. **Quality:** unit and CLI tests, linting, package build, CI matrix. **Complete:** all four Python versions pass.
+4. **Operations:** complete README, changelog, environment example, ignore rules, progress tracking. **Complete.**
+5. **Release:** complete the separately blocked manual clone verification and create backup/release tags only when tag operations are available.
 
 ## Scientific scope decision
 

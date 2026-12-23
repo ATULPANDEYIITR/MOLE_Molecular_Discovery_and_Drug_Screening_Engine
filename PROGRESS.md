@@ -5,30 +5,41 @@
 ### Completed
 
 - Verified GitHub repository read/write permission and identified `main` as the unprotected default branch.
-- Created `backup-before-agent` from the original default-branch commit `01e713e47f2c401be29573c55f1ff8b66feb260f` before editing.
-- Inspected the complete repository tree, both commits, README, Python/C++ entry points, CMake configuration, issues, and pull requests.
-- Recorded the baseline: both starter programs built or ran but only printed initialization messages; there were no tests, CI workflows, molecular functionality, or documentation.
-- Implemented and pushed the RDKit-based molecular analysis package, CLI, bounded CSV workflow, sample dataset, and 26 tests in commit `fae7100e9f234ab3e91f8f5f1fa9ecca4213d19f` (`feat: add RDKit molecular analysis and screening`).
-- Locally passed 26 pytest tests, Python bytecode compilation, direct-source CLI smoke checks, editable package installation, wheel build, installed-wheel CLI smoke checks, `git diff --check`, and a credential-pattern scan.
-- Confirmed the batch example processes five sample structures with five valid records and no invalid records.
+- Created `backup-before-agent` from the original default-branch commit `01e713e47f2c401be29573c55f1ff8b66feb260f` before editing; confirmed it still points to that original commit.
+- Inspected the complete repository tree, both original commits, README, Python/C++ entry points, CMake configuration, issues, and pull requests.
+- Recorded the baseline: both starter programs only printed initialization messages; there were no tests, CI workflows, molecular functionality, or useful documentation.
+- Implemented and pushed the RDKit-based molecular analysis package, CLI, bounded CSV workflow, sample dataset, and 26 tests.
+- Added and pushed the README, architecture documentation, plan, changelog, progress tracking, environment example, ignore rules, packaging metadata, and a four-version GitHub Actions workflow.
+- Removed the unused hello-world C++/CMake scaffold and retained one documented Python/RDKit application.
+- Fixed Ruff import-order findings in a focused follow-up commit without weakening tests.
+- Locally passed all 26 pytest tests, Python bytecode compilation, direct-source CLI smoke checks, editable package installation, wheel build, installed-wheel CLI smoke checks, and the sample batch.
+- Confirmed the sample batch processes five structures with five valid records and no invalid records.
+- GitHub Actions run [51228930750](https://github.com/ATULPANDEYIITR/MOLE_Molecular_Discovery_and_Drug_Screening_Engine/actions/runs/51228930750) completed successfully for Python 3.10, 3.11, 3.12, and 3.13. Every matrix job passed dependency installation, Ruff lint, all tests, package build, and CLI smoke test.
+- Verified the final source tree and default-branch head through the GitHub API. No credentials or secret values were found in the inspected changes.
+
+### Commits
+
+- `fae7100e9f234ab3e91f8f5f1fa9ecca4213d19f` — `feat: add RDKit molecular analysis and screening`
+- `deaaafb174e5c15d25aebdff0f9bc79ae320b1d1` — `chore: add CI and operational documentation`
+- `c88b238173bdb5dda53b7cfd9ba36b2d17e8bf50` — `fix: satisfy Ruff import ordering`
 
 ### Decisions
 
 - Use RDKit for SMILES parsing, canonicalization, and reproducible molecular descriptors.
 - Use RDKit QED only as a drug-likeness estimate for ordering, not as an affinity, potency, efficacy, or safety prediction.
 - Apply Lipinski and Veber-style criteria as transparent heuristics; retain invalid records in the batch output.
-- Remove the unused hello-world C++/CMake scaffold and keep the project as one documented Python/RDKit application.
 - Keep runtime configuration in the Python `ScreeningConfig` API; no environment variables or credentials are required.
+- Treat this as a local scientific command-line utility. No hosted web service or deployment target exists in the starter repository.
 
 ### Blockers / limitations
 
-- A fresh `git clone` could not resolve `github.com` from the execution container. Repository inspection and writes were therefore performed through the authenticated GitHub API.
-- The available GitHub connection can create a backup branch but does not expose tag creation. The requested `backup-before-agent` tag and a release tag have not been created; the backup branch preserves the original commit.
-- Ruff and the `build` frontend are not installed locally. Outbound DNS prevents installing them. The CI workflow installs and runs Ruff and the packaging build on GitHub Actions.
-- The remote GitHub Actions result and a clean network-based clone verification remain to be checked after the final push.
+- A manual `git clone` from the execution container could not resolve `github.com`. GitHub Actions did successfully check out the pushed commit on a clean hosted runner and execute the complete CI workflow. A separate README-only manual clone verification was not performed.
+- The available GitHub connection supports backup branch creation but does not expose tag creation. The requested `backup-before-agent` tag and a release tag have not been created; the backup branch preserves the original commit.
+- Ruff and the `build` frontend were not available in the local container, and outbound DNS prevented local installation. GitHub Actions installed both and completed lint and packaging checks successfully.
+- There is no live deployment URL because MOLE is a local CLI application, not a web service.
 
-### Next steps
+### Remaining work
 
-- Push the CI workflow, plan, README, changelog, architecture documentation, and ignore/environment examples as a separate commit.
-- Inspect the remote workflow result and verify the final branch/tree state using the GitHub API.
-- Report any remaining network, tag, release, or CI limitations accurately.
+- Optional external manual clean-clone verification when an unrestricted network environment is available.
+- Create the backup and release tags when a tag-creation operation is available.
+- No known functional, local test, lint, packaging, or CI failures remain.
