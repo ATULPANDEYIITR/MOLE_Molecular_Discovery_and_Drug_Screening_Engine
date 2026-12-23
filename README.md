@@ -1,1 +1,168 @@
-# MOLE_Molecular_Discovery_and_Drug_Screening_Engine
+# MOLE: Molecular Discovery and Drug Screening Engine
+
+MOLE is a local, reproducible cheminformatics command-line tool built on [RDKit](https://www.rdkit.org/). It analyzes SMILES strings, calculates molecular descriptors, applies transparent structural heuristics, and orders valid records by RDKit's quantitative estimate of drug-likeness (QED).
+
+**Scientific scope:** MOLE is a descriptor and rule-based screening aid. It does not perform molecular docking or predict target binding, potency, ADMET, toxicity, clinical efficacy, or experimental suitability. A passing rule filter is not evidence that a compound is safe or effective.
+
+## Features
+
+- Parse, validate, and canonicalize SMILES.
+- Calculate molecular weight, calculated LogP, hydrogen-bond donors and acceptors, topological polar surface area (TPSA), rotatable bonds, aromatic ring count, fraction Csp3, and QED.
+- Apply Lipinski's rule of five (zero or one violation passes) and Veber-style limits (at most 10 rotatable bonds and TPSA at most 140 Å² by default).
+- Screen batches from UTF-8 CSV files, retain invalid structures with row-level errors, and rank valid molecules by QED.
+- Export detailed CSV results and an optional JSON summary containing criteria, RDKit version, counts, top candidates, and limitations.
+- Bound input size and row counts, reject duplicate IDs, and write output files atomically.
+
+## Requirements
+
+- Python 3.10 to 3.13
+- RDKit 2024.3.1 or newer, below 2027
+
+RDKit is installed as a Python dependency when using the commands below. The package does not require an API key, database, cloud service, or environment variables.
+
+## Installation
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment:
+
+```bash
+# Linux / macOS
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+Install MOLE and development tools:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+```
+
+## Usage
+
+Analyze one molecule:
+
+```bash
+mole analyze --smiles "CCO" --id ethanol
+```
+
+Print a machine-readable result:
+
+```bash
+python -m mole analyze --smiles "CCO" --json
+```
+
+The repository also provides a direct-source entry point that works without an editable install:
+
+```bash
+python main.py analyze --smiles "CCO" --json
+```
+
+Screen the included example dataset:
+
+```bash
+mole screen --input data/sample_molecules.csv --output results/screened.csv --report results/report.json
+```
+
+The CSV must contain a `smiles` column. A `molecule_id` column is optional; missing IDs are generated. Header matching is case-insensitive. Additional source columns are ignored by the screening engine.
+
+Return a non-zero exit status after saving results when any structure is invalid:
+
+```bash
+mole screen --input data/sample_molecules.csv --output results/screened.csv --fail-on-invalid
+```
+
+Invalid structures remain in the results CSV. Their `valid` field is false and `error` describes the parsing or validation problem. Valid rows receive a `rank` based on descending QED; output row order remains the same as input order.
+
+## Python API
+
+```python
+from mole import ScreeningConfig, analyze_smiles, screen_records
+
+result = analyze_smiles("CCO", molecule_id="ethanol")
+print(result.as_dict())
+
+criteria = ScreeningConfig(max_molecular_weight=500, max_logp=5)
+results = screen_records(
+    [
+        {"molecule_id": "ethanol", "smiles": "CCO"},
+        {"molecule_id": "aspirin", "smiles": "CC(=O)Oc1ccccc1C(=O)O"},
+    ],
+    config=criteria,
+)
+for molecule in results:
+    print(molecule.molecule_id, molecule.qed, molecule.passes_all_filters)
+```
+
+`ScreeningConfig` supports `max_molecular_weight`, `max_logp`, `max_hydrogen_bond_donors`, `max_hydrogen_bond_acceptors`, `max_tpsa`, `max_rotatable_bonds`, and `max_smiles_length`. Invalid thresholds raise `ValueError`.
+
+## Output fields
+
+| Field | Meaning |
+|---|---|
+| `molecular_weight` | RDKit calculated molecular weight in g/mol |
+| `logp` | RDKit calculated octanol/water partition coefficient estimate |
+| `hydrogen_bond_donors`, `hydrogen_bond_acceptors` | RDKit donor and acceptor counts |
+| `tpsa` | Topological polar surface area in Å² |
+| `rotatable_bonds` | RDKit rotatable-bond count |
+| `aromatic_rings` | RDKit aromatic ring count |
+| `fraction_csp3` | Fraction of carbon atoms that are sp3 hybridized |
+| `qed` | RDKit quantitative estimate of drug-likeness, between 0 and 1 |
+| `lipinski_violations` | Rule-of-five limits exceeded by the molecule |
+| `passes_lipinski` | True when no more than one rule-of-five limit is exceeded |
+| `passes_veber` | True when configured TPSA and rotatable-bond limits are met |
+| `passes_all_filters` | True when both heuristic checks pass |
+
+These values are calculated molecular descriptors and heuristic flags. They are not experimental measurements.
+
+## Configuration and input limits
+
+No `.env` settings are needed. The example `.env.example` documents that configuration is handled through the Python API.
+
+Default screening criteria:
+
+- Molecular weight: at most 500 g/mol
+- Calculated LogP: at most 5
+- Hydrogen-bond donors: at most 5
+- Hydrogen-bond acceptors: at most 10
+- TPSA: at most 140 Å²
+- Rotatable bonds: at most 10
+- SMILES length: at most 4,096 characters
+
+Input CSV files are limited to 10 MiB and 100,000 molecule records. Molecule IDs are limited to 128 characters and must be unique within a batch. Invalid molecules do not abort the batch.
+
+## Architecture
+
+See [docs/architecture.md](docs/architecture.md) for the processing flow and module responsibilities. `src/mole` contains the package, `tests` contains unit and integration tests, and `.github/workflows/ci.yml` defines the Python CI matrix.
+
+## Development and tests
+
+```bash
+ruff check src tests
+pytest
+python -m build
+python -m mole analyze --smiles "CCO" --json
+```
+
+GitHub Actions runs linting, tests, package building, and a CLI smoke test on Python 3.10 through 3.13 for pushes and pull requests targeting `main`.
+
+## Deployment
+
+MOLE is a local command-line scientific utility and has no web server or hosted runtime. Install it in a virtual environment or package it for an internal workstation. No cloud deployment is required or configured.
+
+## Troubleshooting
+
+- **`mole: command not found`:** activate the virtual environment or run `python -m mole`.
+- **RDKit installation fails:** use a supported Python version (3.10–3.13) and a current pip, then retry `python -m pip install -e ".[dev]"`.
+- **CSV is missing a SMILES column:** add a `smiles` header, or provide the correct name with `--smiles-column`.
+- **Invalid SMILES:** check atom symbols, ring closure digits, branch parentheses, and stereochemistry notation. Invalid rows are kept in the CSV output.
+- **Output path is invalid:** ensure the parent directory is writable. MOLE creates missing output directories and writes files atomically.
+
+## Project status
+
+See [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md), and [CHANGELOG.md](CHANGELOG.md) for scope, completion tracking, and release history.
