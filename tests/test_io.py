@@ -77,3 +77,22 @@ def test_writer_replaces_existing_file_atomically(tmp_path) -> None:
     write_results_csv(output, results)
 
     assert "old content" not in output.read_text(encoding="utf-8")
+
+
+def test_csv_export_escapes_spreadsheet_formula_like_text(tmp_path) -> None:
+    results = screen_records(
+        [
+            {
+                "molecule_id": '=HYPERLINK("https://example.invalid","click")',
+                "smiles": "CCO",
+            }
+        ]
+    )
+    output = tmp_path / "safe.csv"
+
+    write_results_csv(output, results)
+
+    with output.open(encoding="utf-8", newline="") as handle:
+        row = next(csv.DictReader(handle))
+    assert row["molecule_id"].startswith("'=")
+    assert row["smiles"] == "CCO"

@@ -92,8 +92,24 @@ def _atomic_write(path: str | Path, writer: Any) -> None:
             os.unlink(temporary_path)
 
 
+def _spreadsheet_safe(value: Any) -> Any:
+    """Escape untrusted text that spreadsheet applications may treat as formulas."""
+    if not isinstance(value, str):
+        return value
+    first_non_space = value.lstrip(" \t\r\n")
+    if value.startswith(("\t", "\r", "\n")) or (
+        first_non_space and first_non_space[0] in "=+-@"
+    ):
+        return "'" + value
+    return value
+
+
 def write_results_csv(path: str | Path, results: list[MoleculeResult]) -> None:
-    """Write complete per-molecule results without partial destination files."""
+    """Write complete per-molecule results without partial destination files.
+
+    Text fields that resemble spreadsheet formulas are prefixed with an
+    apostrophe to reduce CSV formula-injection risk when opened in office tools.
+    """
     fieldnames = [
         "rank",
         "molecule_id",
@@ -122,7 +138,7 @@ def write_results_csv(path: str | Path, results: list[MoleculeResult]) -> None:
         for result in results:
             row = result.as_dict()
             row["lipinski_violations"] = ";".join(result.lipinski_violations)
-            writer.writerow(row)
+            writer.writerow({key: _spreadsheet_safe(value) for key, value in row.items()})
 
     _atomic_write(path, write)
 

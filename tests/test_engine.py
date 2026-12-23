@@ -115,3 +115,16 @@ def test_screening_config_rejects_invalid_thresholds() -> None:
 def test_screening_config_rejects_non_finite_thresholds() -> None:
     with pytest.raises(ValueError, match="finite"):
         ScreeningConfig(max_molecular_weight=float("nan"))
+
+
+def test_generated_ids_do_not_collide_with_later_explicit_ids() -> None:
+    results = screen_records(
+        [
+            {"smiles": "CCO"},
+            {"molecule_id": "MOL-000001", "smiles": "CCC"},
+        ]
+    )
+
+    assert results[0].molecule_id == "MOL-000001-1"
+    assert results[1].molecule_id == "MOL-000001"
+    assert all(result.valid for result in results)

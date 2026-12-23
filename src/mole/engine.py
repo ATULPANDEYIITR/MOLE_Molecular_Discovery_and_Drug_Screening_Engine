@@ -133,18 +133,39 @@ def screen_records(
     if not smiles_column:
         raise InputDataError("SMILES column name cannot be empty")
 
-    results: list[MoleculeResult] = []
-    seen_ids: set[str] = set()
+    materialized_records: list[Mapping[str, Any]] = []
     for index, record in enumerate(records, start=1):
         if index > MAX_RECORDS:
             raise InputDataError(f"Input exceeds the limit of {MAX_RECORDS:,} molecules")
         if not isinstance(record, Mapping):
             raise InputDataError(f"Record {index} is not a mapping")
+        materialized_records.append(record)
 
+    if not materialized_records:
+        raise InputDataError("Input dataset contains no molecule records")
+
+    # Reserve explicit IDs before generating any missing IDs. This prevents a
+    # generated ID on an early row from colliding with a supplied ID later on.
+    reserved_ids: set[str] = set()
+    for record in materialized_records:
+        raw_id = record.get(id_column) if id_column else None
+        explicit_id = str(raw_id).strip() if raw_id is not None else ""
+        if explicit_id and len(explicit_id) <= MAX_MOLECULE_ID_LENGTH:
+            reserved_ids.add(explicit_id)
+
+    results: list[MoleculeResult] = []
+    seen_ids: set[str] = set()
+    for index, record in enumerate(materialized_records, start=1):
         raw_id = record.get(id_column) if id_column else None
         molecule_id = str(raw_id).strip() if raw_id is not None else ""
         if not molecule_id:
-            molecule_id = f"MOL-{index:06d}"
+            base_id = f"MOL-{index:06d}"
+            molecule_id = base_id
+            suffix = 1
+            while molecule_id in reserved_ids or molecule_id in seen_ids:
+                molecule_id = f"{base_id}-{suffix}"
+                suffix += 1
+
         raw_smiles = record.get(smiles_column)
         smiles = (
             raw_smiles
