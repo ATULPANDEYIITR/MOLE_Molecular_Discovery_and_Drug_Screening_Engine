@@ -108,8 +108,14 @@ def test_empty_dataset_is_rejected() -> None:
 
 
 def test_screening_config_rejects_invalid_thresholds() -> None:
-    with pytest.raises(ValueError, match="max_logp"):
-        ScreeningConfig(max_logp=-1)
+    with pytest.raises(ValueError, match="max_rotatable_bonds"):
+        ScreeningConfig(max_rotatable_bonds=-1)
+
+
+def test_screening_config_allows_negative_logp_cutoff() -> None:
+    config = ScreeningConfig(max_logp=-0.01)
+
+    assert config.max_logp == pytest.approx(-0.01)
 
 
 def test_screening_config_rejects_non_finite_thresholds() -> None:

@@ -37,10 +37,9 @@ class ScreeningConfig:
             not isinstance(self.max_logp, bool)
             and isinstance(self.max_logp, (int, float))
             and math.isfinite(self.max_logp)
-            and self.max_logp >= 0
         )
         if not valid_logp:
-            raise ValueError("max_logp must be a finite number that is zero or greater")
+            raise ValueError("max_logp must be a finite number")
         integer_limits = {
             "max_hydrogen_bond_donors": self.max_hydrogen_bond_donors,
             "max_hydrogen_bond_acceptors": self.max_hydrogen_bond_acceptors,
