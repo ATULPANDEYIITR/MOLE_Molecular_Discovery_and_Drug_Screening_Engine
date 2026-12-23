@@ -5,10 +5,13 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Mapping
 from dataclasses import replace
+from functools import lru_cache
 from typing import Any
 
 from rdkit import Chem, rdBase
 from rdkit.Chem import QED, Crippen, Descriptors, Lipinski, rdMolDescriptors
+from rdkit.Chem.FilterCatalog import FilterCatalog, FilterCatalogParams
+from rdkit.Chem.Scaffolds import MurckoScaffold
 
 from .models import MoleculeResult, ScreeningConfig
 
@@ -16,6 +19,37 @@ DEFAULT_CONFIG = ScreeningConfig()
 MAX_INPUT_BYTES = 10 * 1024 * 1024
 MAX_RECORDS = 100_000
 MAX_MOLECULE_ID_LENGTH = 128
+
+
+@lru_cache(maxsize=1)
+def _structural_alert_catalog() -> FilterCatalog:
+    """Build the read-only RDKit advisory catalog once per process."""
+    params = FilterCatalogParams()
+    params.AddCatalog(FilterCatalogParams.FilterCatalogs.PAINS)
+    params.AddCatalog(FilterCatalogParams.FilterCatalogs.BRENK)
+    params.AddCatalog(FilterCatalogParams.FilterCatalogs.NIH)
+    return FilterCatalog(params)
+
+
+def _find_structural_alerts(molecule: Chem.Mol) -> tuple[str, ...]:
+    """Return stable catalog labels for matches in the selected RDKit catalogs."""
+    alerts: set[str] = set()
+    for entry in _structural_alert_catalog().GetMatches(molecule):
+        catalog = entry.GetProp("FilterSet") if entry.HasProp("FilterSet") else "RDKit"
+        alerts.add(f"{catalog}:{entry.GetDescription()}")
+    return tuple(sorted(alerts))
+
+
+def _scaffold_smiles(molecule: Chem.Mol) -> tuple[str | None, str | None]:
+    """Return specific and generic Bemis-Murcko scaffolds, or None for acyclic molecules."""
+    scaffold = MurckoScaffold.GetScaffoldForMol(molecule)
+    if scaffold.GetNumAtoms() == 0:
+        return None, None
+    generic = MurckoScaffold.MakeScaffoldGeneric(scaffold)
+    return (
+        Chem.MolToSmiles(scaffold, canonical=True),
+        Chem.MolToSmiles(generic, canonical=True),
+    )
 
 
 class InputDataError(ValueError):
@@ -85,6 +119,9 @@ def analyze_smiles(
                 normalized_id, normalized_smiles, "RDKit returned a non-finite descriptor"
             )
 
+        murcko_scaffold, generic_scaffold = _scaffold_smiles(molecule)
+        structural_alerts = _find_structural_alerts(molecule)
+
         violations: list[str] = []
         if molecular_weight > config.max_molecular_weight:
             violations.append("molecular_weight")
@@ -105,6 +142,10 @@ def analyze_smiles(
             smiles=normalized_smiles,
             valid=True,
             canonical_smiles=Chem.MolToSmiles(molecule, canonical=True),
+            murcko_scaffold_smiles=murcko_scaffold,
+            generic_scaffold_smiles=generic_scaffold,
+            structural_alerts=structural_alerts,
+            has_structural_alerts=bool(structural_alerts),
             molecular_weight=molecular_weight,
             logp=logp,
             hydrogen_bond_donors=hbd,
@@ -206,4 +247,10 @@ def summarize_results(results: Iterable[MoleculeResult]) -> dict[str, int]:
         "passes_lipinski": sum(item.passes_lipinski is True for item in valid),
         "passes_veber": sum(item.passes_veber is True for item in valid),
         "passes_all_filters": sum(item.passes_all_filters is True for item in valid),
+        "molecules_with_structural_alerts": sum(
+            item.has_structural_alerts is True for item in valid
+        ),
+        "unique_murcko_scaffolds": len(
+            {item.murcko_scaffold_smiles for item in valid if item.murcko_scaffold_smiles}
+        ),
     }

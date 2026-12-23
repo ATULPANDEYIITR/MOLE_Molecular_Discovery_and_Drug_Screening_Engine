@@ -12,6 +12,7 @@
 - [x] Add Python packaging, dependency declarations, and a CI workflow.
 - [x] Document installation, usage, configuration, architecture, limitations, and troubleshooting.
 - [x] Confirm GitHub Actions CI passes on Python 3.10, 3.11, 3.12, and 3.13.
+- [ ] Verify Bemis-Murcko scaffold extraction, generic frameworks, and advisory PAINS/Brenk/NIH structural-alert catalogs through CI on Python 3.10–3.13.
 - [ ] Perform a separate manual fresh clone and follow the README in an unrestricted local environment. GitHub Actions successfully checked out the pushed commit and completed install, lint, test, package-build, and CLI checks.
 - [ ] Create and push the `backup-before-agent` tag when a tag-creation operation is available. The `backup-before-agent` branch already preserves the original commit.
 

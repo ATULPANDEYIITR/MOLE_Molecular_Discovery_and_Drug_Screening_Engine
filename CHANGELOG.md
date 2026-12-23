@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- Extract Bemis-Murcko scaffolds and generic frameworks for molecule-series grouping.
+- Report advisory PAINS, Brenk, and NIH substructure-alert matches and batch scaffold frequencies.
+
 ### Changed
 
 - Generate missing molecule IDs without colliding with explicit IDs elsewhere in a batch.

@@ -112,6 +112,10 @@ for molecule in results:
 | `rotatable_bonds` | RDKit rotatable-bond count |
 | `aromatic_rings` | RDKit aromatic ring count |
 | `fraction_csp3` | Fraction of carbon atoms that are sp3 hybridized |
+| `murcko_scaffold_smiles` | Atom/bond-preserving Bemis-Murcko scaffold; blank for acyclic molecules |
+| `generic_scaffold_smiles` | Generic Murcko framework with atom and bond types generalized |
+| `structural_alerts` | Matching catalog and filter-description labels from PAINS, Brenk, and NIH |
+| `has_structural_alerts` | Whether at least one selected catalog entry matched |
 | `qed` | RDKit quantitative estimate of drug-likeness, between 0 and 1 |
 | `lipinski_violations` | Rule-of-five limits exceeded by the molecule |
 | `passes_lipinski` | True when no more than one rule-of-five limit is exceeded |
@@ -119,6 +123,14 @@ for molecule in results:
 | `passes_all_filters` | True when both heuristic checks pass |
 
 These values are calculated molecular descriptors and heuristic flags. They are not experimental measurements.
+
+Structural alerts are separate from the Lipinski/Veber pass flags and do not change QED ranking. The JSON report also includes the selected alert catalogs and the ten most frequent Murcko scaffolds in the batch.
+
+### Structural alert interpretation
+
+MOLE checks the RDKit PAINS, Brenk, and NIH filter catalogs and reports the matching catalog label and filter description. These libraries are triage tools, not binary safety or toxicity classifiers. A match is not proof of harm, assay interference, or lack of drug-likeness. No match is not proof of safety. Review matches in chemical and experimental context. See the [RDKit FilterCatalog documentation](https://www.rdkit.org/docs/source/rdkit.Chem.rdfiltercatalog.html) and [RDKit Getting Started guide](https://www.rdkit.org/docs/GettingStartedInPython.html).
+
+The atom-preserving Murcko scaffold removes side chains while retaining the core ring/linker framework. The generic scaffold further generalizes atom and bond types for coarse scaffold grouping. Acyclic molecules have no Murcko scaffold. See the [RDKit MurckoScaffold API](https://www.rdkit.org/docs/source/rdkit.Chem.Scaffolds.MurckoScaffold.html).
 
 ## Configuration and input limits
 

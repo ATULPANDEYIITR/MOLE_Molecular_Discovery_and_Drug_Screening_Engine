@@ -64,6 +64,10 @@ class MoleculeResult:
     smiles: str
     valid: bool
     canonical_smiles: str | None = None
+    murcko_scaffold_smiles: str | None = None
+    generic_scaffold_smiles: str | None = None
+    structural_alerts: tuple[str, ...] = ()
+    has_structural_alerts: bool | None = None
     error: str | None = None
     molecular_weight: float | None = None
     logp: float | None = None
@@ -83,4 +87,5 @@ class MoleculeResult:
     def as_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["lipinski_violations"] = list(self.lipinski_violations)
+        data["structural_alerts"] = list(self.structural_alerts)
         return data

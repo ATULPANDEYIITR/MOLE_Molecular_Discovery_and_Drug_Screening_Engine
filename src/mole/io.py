@@ -115,6 +115,10 @@ def write_results_csv(path: str | Path, results: list[MoleculeResult]) -> None:
         "molecule_id",
         "smiles",
         "canonical_smiles",
+        "murcko_scaffold_smiles",
+        "generic_scaffold_smiles",
+        "has_structural_alerts",
+        "structural_alerts",
         "valid",
         "error",
         "molecular_weight",
@@ -138,6 +142,7 @@ def write_results_csv(path: str | Path, results: list[MoleculeResult]) -> None:
         for result in results:
             row = result.as_dict()
             row["lipinski_violations"] = ";".join(result.lipinski_violations)
+            row["structural_alerts"] = ";".join(result.structural_alerts)
             writer.writerow({key: _spreadsheet_safe(value) for key, value in row.items()})
 
     _atomic_write(path, write)
@@ -154,12 +159,31 @@ def write_report_json(
         (result for result in results if result.valid),
         key=lambda result: result.rank or 10**12,
     )
+    scaffold_counts: dict[str, int] = {}
+    for result in ranked:
+        if result.murcko_scaffold_smiles:
+            scaffold_counts[result.murcko_scaffold_smiles] = (
+                scaffold_counts.get(result.murcko_scaffold_smiles, 0) + 1
+            )
+    top_scaffolds = sorted(
+        (
+            {"scaffold": scaffold, "molecule_count": count}
+            for scaffold, count in scaffold_counts.items()
+        ),
+        key=lambda item: (-item["molecule_count"], item["scaffold"]),
+    )[:10]
     payload = {
         "engine": "MOLE",
         "engine_version": "0.1.0",
         "rdkit_version": __import__("rdkit").__version__,
         "input_file": str(input_file),
-        "screening_scope": "descriptor analysis and rule-based prioritization only",
+        "screening_scope": (
+            "descriptor analysis, advisory structural-alert triage, and "
+            "rule-based prioritization only"
+        ),
+        "structural_alert_catalogs": ["PAINS", "BRENK", "NIH"],
+        "scaffold_method": "RDKit Bemis-Murcko scaffold decomposition",
+        "top_scaffolds": top_scaffolds,
         "summary": summarize_results(results),
         "criteria": config.as_dict(),
         "ranking_metric": "RDKit QED (drug-likeness estimate), descending",
@@ -169,6 +193,14 @@ def write_report_json(
             (
                 "Rule filters are heuristic and do not establish safety, efficacy, "
                 "or clinical suitability."
+            ),
+            (
+                "PAINS, Brenk, and NIH catalog matches are advisory structural alerts; "
+                "they do not prove toxicity, assay interference, or lack of suitability."
+            ),
+            (
+                "Structural-alert catalogs may produce context-dependent false positives "
+                "and false negatives and require expert review."
             ),
             (
                 "No docking, target-specific scoring, ADMET prediction, "

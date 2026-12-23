@@ -60,6 +60,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             elif result.valid:
                 print(f"Molecule: {result.molecule_id}")
                 print(f"Canonical SMILES: {result.canonical_smiles}")
+                print(
+                    f"Murcko scaffold: {result.murcko_scaffold_smiles or 'None (acyclic molecule)'}"
+                )
+                print(
+                    f"Generic scaffold: {result.generic_scaffold_smiles or 'None (acyclic molecule)'}"
+                )
+                if result.structural_alerts:
+                    print(f"Structural alerts ({len(result.structural_alerts)}):")
+                    for alert in result.structural_alerts[:10]:
+                        print(f"  - {alert}")
+                    if len(result.structural_alerts) > 10:
+                        print(f"  ... {len(result.structural_alerts) - 10} more in JSON output")
+                else:
+                    print("Structural alerts: none detected in PAINS/Brenk/NIH catalogs")
                 print(f"Molecular weight: {result.molecular_weight:.3f} g/mol")
                 print(f"LogP: {result.logp:.3f}")
                 print(f"TPSA: {result.tpsa:.3f} Å²")

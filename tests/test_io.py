@@ -65,7 +65,14 @@ def test_output_csv_and_json_report_are_complete(tmp_path) -> None:
     assert row["molecule_id"] == "ethanol"
     assert row["valid"] == "True"
     assert payload["summary"]["valid_molecules"] == 1
+    assert payload["summary"]["molecules_with_structural_alerts"] == 0
+    assert payload["summary"]["unique_murcko_scaffolds"] == 0
     assert payload["ranking_metric"].startswith("RDKit QED")
+    assert payload["structural_alert_catalogs"] == ["PAINS", "BRENK", "NIH"]
+    assert payload["top_scaffolds"] == []
+    assert row["murcko_scaffold_smiles"] == ""
+    assert row["has_structural_alerts"] == "False"
+    assert row["structural_alerts"] == ""
     assert "not a binding-affinity" in payload["limitations"][0]
 
 
@@ -96,3 +103,21 @@ def test_csv_export_escapes_spreadsheet_formula_like_text(tmp_path) -> None:
         row = next(csv.DictReader(handle))
     assert row["molecule_id"].startswith("'=")
     assert row["smiles"] == "CCO"
+
+
+def test_json_report_counts_repeated_murcko_scaffolds(tmp_path) -> None:
+    results = screen_records(
+        [
+            {"molecule_id": "toluene", "smiles": "Cc1ccccc1"},
+            {"molecule_id": "ethylbenzene", "smiles": "CCc1ccccc1"},
+        ]
+    )
+    report = tmp_path / "scaffolds.json"
+
+    write_report_json(report, results, ScreeningConfig(), "input.csv")
+
+    payload = json.loads(report.read_text(encoding="utf-8"))
+    assert payload["summary"]["unique_murcko_scaffolds"] == 1
+    assert payload["top_scaffolds"] == [
+        {"scaffold": "c1ccccc1", "molecule_count": 2}
+    ]

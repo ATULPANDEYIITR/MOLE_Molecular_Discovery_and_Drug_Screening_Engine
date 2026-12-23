@@ -74,14 +74,19 @@ def test_screen_records_preserves_rows_and_ranks_valid_records() -> None:
     assert results[0].rank in (1, 2)
     assert results[1].rank is None
     assert results[2].rank in (1, 2)
-    assert summarize_results(results) == {
-        "total_molecules": 3,
-        "valid_molecules": 2,
-        "invalid_molecules": 1,
-        "passes_lipinski": 2,
-        "passes_veber": 2,
-        "passes_all_filters": 2,
-    }
+    summary = summarize_results(results)
+    assert summary["total_molecules"] == 3
+    assert summary["valid_molecules"] == 2
+    assert summary["invalid_molecules"] == 1
+    assert summary["passes_lipinski"] == 2
+    assert summary["passes_veber"] == 2
+    assert summary["passes_all_filters"] == 2
+    assert summary["molecules_with_structural_alerts"] == sum(
+        result.has_structural_alerts is True for result in results if result.valid
+    )
+    assert summary["unique_murcko_scaffolds"] == len(
+        {result.murcko_scaffold_smiles for result in results if result.murcko_scaffold_smiles}
+    )
 
 
 def test_duplicate_ids_are_flagged_without_discarding_rows() -> None:
@@ -134,3 +139,52 @@ def test_generated_ids_do_not_collide_with_later_explicit_ids() -> None:
     assert results[0].molecule_id == "MOL-000001-1"
     assert results[1].molecule_id == "MOL-000001"
     assert all(result.valid for result in results)
+
+
+def test_acyclic_molecule_has_no_murcko_scaffold_or_alerts() -> None:
+    result = analyze_smiles("CCO", molecule_id="ethanol")
+
+    assert result.valid is True
+    assert result.murcko_scaffold_smiles is None
+    assert result.generic_scaffold_smiles is None
+    assert result.structural_alerts == ()
+    assert result.has_structural_alerts is False
+
+
+def test_murcko_and_generic_scaffolds_are_extracted() -> None:
+    toluene = analyze_smiles("Cc1ccccc1", molecule_id="toluene")
+    pyridine = analyze_smiles("c1ccncc1", molecule_id="pyridine")
+
+    assert toluene.murcko_scaffold_smiles == "c1ccccc1"
+    assert toluene.generic_scaffold_smiles == "C1CCCCC1"
+    assert pyridine.murcko_scaffold_smiles != toluene.murcko_scaffold_smiles
+    assert pyridine.generic_scaffold_smiles == toluene.generic_scaffold_smiles
+
+
+def test_structural_alerts_are_advisory_and_do_not_change_rule_results() -> None:
+    eltrombopag = (
+        "CC1=C(C=C(C=C1)N2C(=O)C(=C(N2)C)N=NC3=CC=CC(=C3O)"
+        "C4=CC(=CC=C4)C(=O)O)C"
+    )
+    permissive_config = ScreeningConfig(
+        max_molecular_weight=2000,
+        max_logp=100,
+        max_hydrogen_bond_donors=100,
+        max_hydrogen_bond_acceptors=100,
+        max_tpsa=1000,
+        max_rotatable_bonds=100,
+    )
+
+    result = analyze_smiles(
+        eltrombopag, molecule_id="alert-example", config=permissive_config
+    )
+
+    assert result.valid is True
+    assert result.structural_alerts
+    assert result.has_structural_alerts is True
+    assert any(
+        alert.split(":", 1)[0].casefold().startswith(("pains", "brenk", "nih"))
+        for alert in result.structural_alerts
+    )
+    assert result.passes_all_filters is True
+    assert result.murcko_scaffold_smiles is not None

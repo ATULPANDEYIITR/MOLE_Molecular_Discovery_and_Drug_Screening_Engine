@@ -19,7 +19,10 @@
 - Hardened batch ID allocation so generated IDs cannot collide with later explicit IDs; added a regression test.
 - Escaped spreadsheet-formula-like text in CSV exports; added a regression test for formula-looking IDs.
 - Allowed finite negative LogP thresholds for hydrophilic-compound cut-offs and added a configuration regression test.
-- The suite now contains 29 test cases. CI run [51230576955](https://github.com/ATULPANDEYIITR/MOLE_Molecular_Discovery_and_Drug_Screening_Engine/actions/runs/51230576955) passed all four Python versions after ID and CSV-output hardening; CI run [51230701131](https://github.com/ATULPANDEYIITR/MOLE_Molecular_Discovery_and_Drug_Screening_Engine/actions/runs/51230701131) for the negative-LogP change is queued.
+- Added cached RDKit PAINS, Brenk, and NIH catalog matching as advisory structural alerts; alert matches do not change rule pass/fail or QED ranking.
+- Added atom-preserving and generic Bemis-Murcko scaffold decomposition, per-molecule CSV fields, summary counts, and top-scaffold frequencies in JSON reports.
+- Added regression tests for acyclic scaffolds, generic scaffold grouping, advisory alert behavior, and report/CSV fields.
+- The suite contains 33 test cases after adding scaffold, alert-catalog, and scaffold-frequency regression coverage. The preceding ID/CSV hardening run [51230576955](https://github.com/ATULPANDEYIITR/MOLE_Molecular_Discovery_and_Drug_Screening_Engine/actions/runs/51230576955), negative-LogP run [51230701131](https://github.com/ATULPANDEYIITR/MOLE_Molecular_Discovery_and_Drug_Screening_Engine/actions/runs/51230701131), and documentation run [51230896218](https://github.com/ATULPANDEYIITR/MOLE_Molecular_Discovery_and_Drug_Screening_Engine/actions/runs/51230896218) all passed on Python 3.10–3.13. CI for the new scaffold/alert implementation is pending.
 
 ### Commits
 
@@ -28,6 +31,7 @@
 - `c88b238173bdb5dda53b7cfd9ba36b2d17e8bf50` — `fix: satisfy Ruff import ordering`
 - `668ba794516f91bc65255757de6716410cfefd10` — `fix: prevent ID collisions and CSV formula injection`
 - `285e39528e3d0d0ff380b8e88472e9f390f19efd` — `fix: allow negative LogP screening thresholds`
+- `d41104df64b831ad266b761ada988f19aa6f657f` — `docs: document screening safety and flexible LogP limits`
 
 ### Decisions
 
