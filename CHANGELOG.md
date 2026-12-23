@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Generate missing molecule IDs without colliding with explicit IDs elsewhere in a batch.
+- Escape spreadsheet-formula-like text values in CSV exports to reduce formula-injection risk.
+- Permit finite negative LogP cut-offs for stricter hydrophilic-compound screens.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

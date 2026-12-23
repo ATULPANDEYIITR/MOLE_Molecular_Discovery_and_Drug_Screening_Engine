@@ -16,12 +16,18 @@
 - Confirmed the sample batch processes five structures with five valid records and no invalid records.
 - GitHub Actions run [51228930750](https://github.com/ATULPANDEYIITR/MOLE_Molecular_Discovery_and_Drug_Screening_Engine/actions/runs/51228930750) completed successfully for Python 3.10, 3.11, 3.12, and 3.13. Every matrix job passed dependency installation, Ruff lint, all tests, package build, and CLI smoke test.
 - Verified the final source tree and default-branch head through the GitHub API. No credentials or secret values were found in the inspected changes.
+- Hardened batch ID allocation so generated IDs cannot collide with later explicit IDs; added a regression test.
+- Escaped spreadsheet-formula-like text in CSV exports; added a regression test for formula-looking IDs.
+- Allowed finite negative LogP thresholds for hydrophilic-compound cut-offs and added a configuration regression test.
+- The suite now contains 29 test cases. CI run [51230576955](https://github.com/ATULPANDEYIITR/MOLE_Molecular_Discovery_and_Drug_Screening_Engine/actions/runs/51230576955) passed all four Python versions after ID and CSV-output hardening; CI run [51230701131](https://github.com/ATULPANDEYIITR/MOLE_Molecular_Discovery_and_Drug_Screening_Engine/actions/runs/51230701131) for the negative-LogP change is queued.
 
 ### Commits
 
 - `fae7100e9f234ab3e91f8f5f1fa9ecca4213d19f` — `feat: add RDKit molecular analysis and screening`
 - `deaaafb174e5c15d25aebdff0f9bc79ae320b1d1` — `chore: add CI and operational documentation`
 - `c88b238173bdb5dda53b7cfd9ba36b2d17e8bf50` — `fix: satisfy Ruff import ordering`
+- `668ba794516f91bc65255757de6716410cfefd10` — `fix: prevent ID collisions and CSV formula injection`
+- `285e39528e3d0d0ff380b8e88472e9f390f19efd` — `fix: allow negative LogP screening thresholds`
 
 ### Decisions
 

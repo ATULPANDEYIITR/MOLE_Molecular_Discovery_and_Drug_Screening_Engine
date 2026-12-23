@@ -11,7 +11,7 @@ MOLE is a local, reproducible cheminformatics command-line tool built on [RDKit]
 - Apply Lipinski's rule of five (zero or one violation passes) and Veber-style limits (at most 10 rotatable bonds and TPSA at most 140 Å² by default).
 - Screen batches from UTF-8 CSV files, retain invalid structures with row-level errors, and rank valid molecules by QED.
 - Export detailed CSV results and an optional JSON summary containing criteria, RDKit version, counts, top candidates, and limitations.
-- Bound input size and row counts, reject duplicate IDs, and write output files atomically.
+- Bound input size and row counts, generate collision-free IDs, reject duplicate explicit IDs, escape spreadsheet-formula-like text fields in CSV exports, and write output files atomically.
 
 ## Requirements
 
@@ -69,7 +69,7 @@ Screen the included example dataset:
 mole screen --input data/sample_molecules.csv --output results/screened.csv --report results/report.json
 ```
 
-The CSV must contain a `smiles` column. A `molecule_id` column is optional; missing IDs are generated. Header matching is case-insensitive. Additional source columns are ignored by the screening engine.
+The CSV must contain a `smiles` column. A `molecule_id` column is optional; missing IDs are generated after reserving explicit IDs in the full batch, so generated IDs cannot collide with later supplied IDs. Duplicate explicit IDs are retained as invalid rows. Header matching is case-insensitive. Additional source columns are ignored by the screening engine.
 
 Return a non-zero exit status after saving results when any structure is invalid:
 
@@ -77,7 +77,7 @@ Return a non-zero exit status after saving results when any structure is invalid
 mole screen --input data/sample_molecules.csv --output results/screened.csv --fail-on-invalid
 ```
 
-Invalid structures remain in the results CSV. Their `valid` field is false and `error` describes the parsing or validation problem. Valid rows receive a `rank` based on descending QED; output row order remains the same as input order.
+Invalid structures remain in the results CSV. Their `valid` field is false and `error` describes the parsing or validation problem. Valid rows receive a `rank` based on descending QED; output row order remains the same as input order. Text cells that begin with spreadsheet formula markers (`=`, `+`, `-`, or `@`) or control whitespace are prefixed with an apostrophe in the CSV export to reduce formula-injection risk when opened in spreadsheet software.
 
 ## Python API
 
@@ -99,7 +99,7 @@ for molecule in results:
     print(molecule.molecule_id, molecule.qed, molecule.passes_all_filters)
 ```
 
-`ScreeningConfig` supports `max_molecular_weight`, `max_logp`, `max_hydrogen_bond_donors`, `max_hydrogen_bond_acceptors`, `max_tpsa`, `max_rotatable_bonds`, and `max_smiles_length`. Invalid thresholds raise `ValueError`.
+`ScreeningConfig` supports `max_molecular_weight`, `max_logp`, `max_hydrogen_bond_donors`, `max_hydrogen_bond_acceptors`, `max_tpsa`, `max_rotatable_bonds`, and `max_smiles_length`. All numeric cut-offs must be finite; negative `max_logp` values are supported for stricter hydrophilic-compound screens. Invalid thresholds raise `ValueError`.
 
 ## Output fields
 
