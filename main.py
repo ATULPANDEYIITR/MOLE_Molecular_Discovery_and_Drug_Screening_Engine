@@ -1,10 +1,12 @@
-"""
-MOLE_Molecular_Discovery_and_Drug_Screening_Engine
-"""
+"""Direct-source launcher for the MOLE command-line interface."""
 
-def main():
-    print("Project initialized successfully.")
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+
+from mole.cli import main  # noqa: E402
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

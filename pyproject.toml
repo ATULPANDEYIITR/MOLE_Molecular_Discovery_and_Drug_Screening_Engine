@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mole-molecular-screening"
+version = "0.1.0"
+description = "Transparent, RDKit-powered molecular descriptor analysis and rule-based screening."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "MOLE contributors" }]
+dependencies = ["rdkit>=2024.3.1,<2027"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0,<10", "ruff>=0.6,<1", "build>=1.2,<2"]
+
+[project.scripts]
+mole = "mole.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

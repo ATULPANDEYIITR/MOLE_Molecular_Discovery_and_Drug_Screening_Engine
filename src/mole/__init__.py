@@ -1,0 +1,17 @@
+"""MOLE: transparent molecular descriptor analysis and rule-based screening."""
+
+from rdkit import rdBase
+
+from .engine import DEFAULT_CONFIG, ScreeningConfig, analyze_smiles, screen_records
+from .models import MoleculeResult
+
+__all__ = [
+    "DEFAULT_CONFIG",
+    "MoleculeResult",
+    "ScreeningConfig",
+    "analyze_smiles",
+    "screen_records",
+]
+
+__version__ = "0.1.0"
+RDKIT_VERSION = rdBase.rdkitVersion
