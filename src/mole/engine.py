@@ -8,7 +8,7 @@ from dataclasses import replace
 from typing import Any
 
 from rdkit import Chem, rdBase
-from rdkit.Chem import Crippen, Descriptors, Lipinski, QED, rdMolDescriptors
+from rdkit.Chem import QED, Crippen, Descriptors, Lipinski, rdMolDescriptors
 
 from .models import MoleculeResult, ScreeningConfig
 
