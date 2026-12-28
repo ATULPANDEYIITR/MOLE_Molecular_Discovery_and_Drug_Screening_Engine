@@ -5,6 +5,7 @@
 ### Added
 
 - Add chirality-aware Morgan/Tanimoto candidate similarity search with deterministic top-k ranking, invalid-row diagnostics, CSV export, and JSON provenance.
+- Report exact canonical-structure duplicate groups and duplicate-record counts while preserving stereochemical distinctions and input rows.
 - Extract Bemis-Murcko scaffolds and generic frameworks for molecule-series grouping.
 - Report advisory PAINS, Brenk, and NIH substructure-alert matches and batch scaffold frequencies.
 
