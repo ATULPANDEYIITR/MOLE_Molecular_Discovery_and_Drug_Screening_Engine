@@ -53,3 +53,57 @@
 - Optional external manual clean-clone verification when an unrestricted network environment is available.
 - Create the backup and release tags when a tag-creation operation is available.
 - No known functional, local test, lint, packaging, or CI failures remain.
+
+
+## 2026-12-28 development cycle
+
+### Repository assessment
+
+- Confirmed repository: public Python package, default branch main, admin/push permissions available to the connected account.
+- Confirmed product scope: local RDKit command-line application. No frontend, hosted API, persistent database, docking workflow, target-specific model, or validated activity dataset is currently configured; these were not added as unrelated infrastructure.
+- Inspected root files, package modules, tests, workflow, architecture guide, README, plan, progress log, changelog, recent commits, branches, and PR list.
+- The latest main commit at assessment time was 86f489d12ccf753ab28ff92adaaa123a2bf45175.
+- Existing CI run 51233704099 failed on all four Python versions at Ruff E501 in src/mole/cli.py:67. Dependency installation succeeded; tests, build, and CLI smoke checks were skipped.
+
+### Implemented on feat/advanced-molecular-similarity
+
+- Fixed the Ruff line-length failure in an isolated commit.
+- Added src/mole/similarity.py with chirality-aware Morgan fingerprints, Tanimoto similarity, configurable radius and bit-vector size, top-k ranking, inclusive threshold filtering, deterministic tie-breaking, bounded inputs, collision-safe IDs, and invalid-candidate diagnostics.
+- Added package-level exports for the similarity API.
+- Added the similarity CLI command and integrated the existing bounded CSV reader plus atomic CSV and JSON exporters.
+- Added tests for identical and symmetric scores, chirality, invalid queries/candidates, ranking, threshold/top-k, parameter validation, duplicate IDs, generated-ID collisions, report serialization, CLI operation, and output writers.
+- Added docs/similarity.md, docs/development-roadmap.md, README updates, architecture updates, and changelog entries.
+- No secrets, API keys, database credentials, or new runtime dependencies were introduced.
+
+### Local validation
+
+- New similarity-engine test module executed in an isolated local RDKit test harness: 18 passed.
+- Static scan of the changed Python files found no lines longer than the configured 100-character Ruff limit.
+- A full clone could not be created in the execution environment because DNS resolution for github.com failed. Full-repository tests, lint, package build, and CLI validation therefore require the GitHub Actions run.
+
+### GitHub activity
+
+- Created branch feat/advanced-molecular-similarity from the inspected main head. Main was not modified.
+- Opened draft PR #1 targeting main; it remains unmerged.
+- Draft PR CI run 52221529608 was queued for head 81da7db8bde822e0099c3a840d7c98f1a1035a2f when first inspected. Later documentation commits update the PR head and require a fresh completed run.
+- The branch contains separate commits for lint repair, similarity engine, engine tests, exporters, API exports, CLI integration, CLI tests, I/O tests, and documentation.
+
+### Outstanding verification
+
+- Confirm completed GitHub Actions result for the latest PR head, including all Python matrix jobs, tests, build, and CLI smoke test.
+- Review the final PR diff and update this log with final run IDs and any remediation commits.
+- PR #1 is intentionally a draft and has not been merged.
+
+
+## 2026-12-28 — additional data-quality and CI fixes
+
+- Added exact canonical-isomeric-SMILES duplicate counts to screening summaries: unique structures, duplicate groups, and extra duplicate records.
+- Added JSON duplicate-group provenance with canonical SMILES, molecule counts, and sorted molecule IDs. Duplicate records remain present; no silent deduplication occurs.
+- Added regression tests demonstrating that CCO and OCC are duplicates but distinct lactic-acid stereoisomers remain separate.
+- Updated README, architecture, changelog, roadmap, and plan to describe this audit behavior and its limits.
+- Repaired the architecture document structure and marked exact-structure reporting implemented in the roadmap.
+- PR run 52221647201 failed at Ruff I001 in src/mole/similarity.py. The diagnostic requested sorted relative imports. Fixed in commit 1f66a50a589b19af8217a33c9d681ff261de8af7.
+- Earlier PR run 52221529608 also failed at Ruff I001 in src/mole/similarity.py; later commits include the same focused correction.
+- Run 52222011054 checked the previous pre-lint-fix head c98c2ff221d36e8f8cc4c2d57ac56e4b22f989a3 and is not a validation result for the corrected head.
+- Full local repository tests still cannot run because a Git clone cannot resolve github.com from this execution container. The isolated similarity engine test harness passed 18 tests. A static scan of all tracked Python files in the branch found no lines over 100 characters.
+- Latest code head after Ruff import-order correction: 1f66a50a589b19af8217a33c9d681ff261de8af7. Full CI for that exact head remains to be verified.

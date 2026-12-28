@@ -237,9 +237,15 @@ def screen_records(
 
 
 def summarize_results(results: Iterable[MoleculeResult]) -> dict[str, int]:
-    """Return count-only quality and filter summary for a screening run."""
+    """Return quality, filter, scaffold, and exact-structure summary counts."""
     items = list(results)
     valid = [item for item in items if item.valid]
+    canonical_counts: dict[str, int] = {}
+    for item in valid:
+        if item.canonical_smiles:
+            canonical_counts[item.canonical_smiles] = (
+                canonical_counts.get(item.canonical_smiles, 0) + 1
+            )
     return {
         "total_molecules": len(items),
         "valid_molecules": len(valid),
@@ -252,5 +258,10 @@ def summarize_results(results: Iterable[MoleculeResult]) -> dict[str, int]:
         ),
         "unique_murcko_scaffolds": len(
             {item.murcko_scaffold_smiles for item in valid if item.murcko_scaffold_smiles}
+        ),
+        "unique_canonical_structures": len(canonical_counts),
+        "duplicate_structure_groups": sum(count > 1 for count in canonical_counts.values()),
+        "duplicate_structure_records": sum(
+            count - 1 for count in canonical_counts.values() if count > 1
         ),
     }

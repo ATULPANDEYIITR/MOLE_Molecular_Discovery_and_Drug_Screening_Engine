@@ -15,7 +15,14 @@ from .engine import (
     screen_records,
     summarize_results,
 )
-from .io import load_molecules_csv, write_report_json, write_results_csv
+from .io import (
+    load_molecules_csv,
+    write_report_json,
+    write_results_csv,
+    write_similarity_csv,
+    write_similarity_report_json,
+)
+from .similarity import rank_similar_molecules
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -43,6 +50,37 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Return exit code 1 after writing outputs if any input molecule is invalid",
     )
+    similarity = subparsers.add_parser(
+        "similarity", help="Rank a candidate CSV by molecular fingerprint similarity"
+    )
+    similarity.add_argument("--query-smiles", required=True, help="Reference molecule SMILES")
+    similarity.add_argument(
+        "--input", required=True, type=Path, help="Candidate CSV with a SMILES column"
+    )
+    similarity.add_argument(
+        "--output", required=True, type=Path, help="Ranked similarity output CSV"
+    )
+    similarity.add_argument("--report", type=Path, help="Optional JSON run report")
+    similarity.add_argument(
+        "--smiles-column", default="smiles", help="SMILES header (default: smiles)"
+    )
+    similarity.add_argument(
+        "--id-column", default="molecule_id", help="ID header (default: molecule_id)"
+    )
+    similarity.add_argument(
+        "--top-k", type=int, default=10, help="Maximum ranked matches (default: 10)"
+    )
+    similarity.add_argument(
+        "--min-similarity",
+        type=float,
+        default=0.0,
+        help="Minimum inclusive Tanimoto similarity from 0 to 1 (default: 0)",
+    )
+    similarity.add_argument("--radius", type=int, default=2, help="Morgan fingerprint radius")
+    similarity.add_argument(
+        "--fp-size", type=int, default=2048, help="Morgan fingerprint size in bits"
+    )
+
     return parser
 
 
@@ -64,7 +102,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     f"Murcko scaffold: {result.murcko_scaffold_smiles or 'None (acyclic molecule)'}"
                 )
                 print(
-                    f"Generic scaffold: {result.generic_scaffold_smiles or 'None (acyclic molecule)'}"
+                    "Generic scaffold: "
+                    f"{result.generic_scaffold_smiles or 'None (acyclic molecule)'}"
                 )
                 if result.structural_alerts:
                     print(f"Structural alerts ({len(result.structural_alerts)}):")
@@ -93,6 +132,39 @@ def main(argv: Sequence[str] | None = None) -> int:
                 error_output = json.dumps(result.as_dict(), indent=2) if args.json else result.error
                 print(error_output, file=sys.stderr)
                 return 2
+            return 0
+
+        if args.command == "similarity":
+            if _same_path(args.input, args.output):
+                raise InputDataError("Input and output paths must be different")
+            if args.report and (
+                _same_path(args.input, args.report) or _same_path(args.output, args.report)
+            ):
+                raise InputDataError("Input, output, and report paths must be different")
+            records = load_molecules_csv(args.input, args.smiles_column, args.id_column)
+            report = rank_similar_molecules(
+                args.query_smiles,
+                records,
+                smiles_column="smiles",
+                id_column="molecule_id",
+                top_k=args.top_k,
+                min_similarity=args.min_similarity,
+                radius=args.radius,
+                fp_size=args.fp_size,
+            )
+            write_similarity_csv(args.output, report)
+            if args.report:
+                write_similarity_report_json(args.report, report)
+            print(
+                json.dumps(
+                    {
+                        "summary": report.as_dict()["summary"],
+                        "output_csv": str(args.output),
+                        "report": str(args.report) if args.report else None,
+                    },
+                    indent=2,
+                )
+            )
             return 0
 
         if args.command == "screen":
