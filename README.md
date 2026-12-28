@@ -149,7 +149,7 @@ print(tanimoto_similarity("CCO", "CCCO"))
 
 These values are calculated molecular descriptors and heuristic flags. They are not experimental measurements.
 
-Structural alerts are separate from the Lipinski/Veber pass flags and do not change QED ranking. The JSON report also includes the selected alert catalogs and the ten most frequent Murcko scaffolds in the batch.
+Structural alerts are separate from the Lipinski/Veber pass flags and do not change QED ranking. The JSON report also includes the selected alert catalogs, the ten most frequent Murcko scaffolds, and exact canonical-structure duplicate groups. Duplicate detection uses RDKit canonical isomeric SMILES equality, so stereoisomers remain distinct; salts and tautomers are not normalized.
 
 ### Structural alert interpretation
 
