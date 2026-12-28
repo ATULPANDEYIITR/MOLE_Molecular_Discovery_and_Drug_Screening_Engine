@@ -13,7 +13,7 @@ This roadmap is based on the inspected repository: a Python 3.10–3.13 package 
 ## P1 — Core cheminformatics capabilities
 
 6. **Morgan/Tanimoto similarity search:** chirality-aware fingerprints, configurable settings, top-k ranking, and invalid-row diagnostics. Implemented on the current development branch.
-7. **Exact-structure deduplication:** detect canonical-SMILES duplicates while preserving stereochemistry and source-row provenance.
+7. **Exact-structure deduplication:** report canonical isomeric-SMILES duplicate groups and records while preserving stereochemistry and every source row. Implemented in the current development branch.
 8. **Dataset quality audit:** report parse rates, duplicate IDs, exact duplicate structures, missing values, and descriptor outliers before screening.
 9. **SMILES standardization profiles:** offer explicit, opt-in salt, charge, tautomer, and stereochemistry policies with before/after traceability.
 10. **SMARTS substructure search:** allow user-supplied SMARTS queries with clear handling of invalid patterns and match limits.
