@@ -11,6 +11,7 @@ from typing import Any
 
 from .engine import MAX_INPUT_BYTES, MAX_RECORDS, InputDataError, summarize_results
 from .models import MoleculeResult, ScreeningConfig
+from .similarity import SimilaritySearchReport
 
 
 def load_molecules_csv(
@@ -209,3 +210,32 @@ def write_report_json(
         ],
     }
     _atomic_write(path, lambda handle: json.dump(payload, handle, indent=2, sort_keys=True))
+
+
+def write_similarity_csv(path: str | Path, report: SimilaritySearchReport) -> None:
+    """Write ranked similarity matches as an atomic, spreadsheet-safe CSV."""
+    fieldnames = [
+        "rank",
+        "molecule_id",
+        "smiles",
+        "canonical_smiles",
+        "tanimoto_similarity",
+    ]
+
+    def write(handle: Any) -> None:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, extrasaction="ignore")
+        writer.writeheader()
+        for hit in report.hits:
+            writer.writerow(
+                {key: _spreadsheet_safe(value) for key, value in hit.as_dict().items()}
+            )
+
+    _atomic_write(path, write)
+
+
+def write_similarity_report_json(path: str | Path, report: SimilaritySearchReport) -> None:
+    """Write the complete similarity method, ranked results, and invalid-row diagnostics."""
+    _atomic_write(
+        path,
+        lambda handle: json.dump(report.as_dict(), handle, indent=2, sort_keys=True),
+    )
