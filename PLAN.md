@@ -37,6 +37,8 @@ The starter repository did not specify targets, assays, training data, or valida
 - [x] Add a public Morgan/Tanimoto similarity API with chirality-aware fingerprints, bounded options, collision-safe IDs, deterministic ranking, and invalid-candidate diagnostics.
 - [x] Integrate similarity ranking with the CLI, atomic CSV export, JSON provenance, and package-level exports.
 - [x] Add API, CLI, and I/O regression tests for ranking, chirality, invalid rows, thresholds, bounds, duplicate IDs, and report serialization.
+- [x] Add canonical isomeric-SMILES duplicate counts and JSON duplicate groups without discarding source rows or collapsing stereoisomers.
+- [x] Resolve Ruff import-order failure discovered by the first PR validation run.
 - [x] Document the similarity method, scientific limitations, and prioritized development roadmap.
 - [ ] Complete GitHub Actions CI for the latest pull-request head and resolve any failures discovered by the matrix.
 - [ ] Complete the final changed-file review and record the final pull-request head.
