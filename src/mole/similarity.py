@@ -10,7 +10,7 @@ from typing import Any
 from rdkit import Chem, DataStructs, rdBase
 from rdkit.Chem import rdFingerprintGenerator
 
-from .engine import InputDataError, MAX_MOLECULE_ID_LENGTH, MAX_RECORDS, MAX_SMILES_LENGTH
+from .engine import MAX_MOLECULE_ID_LENGTH, MAX_RECORDS, MAX_SMILES_LENGTH, InputDataError
 
 DEFAULT_RADIUS = 2
 DEFAULT_FP_SIZE = 2048
