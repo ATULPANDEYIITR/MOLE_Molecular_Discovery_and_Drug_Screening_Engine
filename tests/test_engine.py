@@ -188,3 +188,20 @@ def test_structural_alerts_are_advisory_and_do_not_change_rule_results() -> None
     )
     assert result.passes_all_filters is True
     assert result.murcko_scaffold_smiles is not None
+
+
+def test_exact_structure_duplicates_are_counted_and_stereochemistry_is_preserved() -> None:
+    results = screen_records(
+        [
+            {"molecule_id": "ethanol-a", "smiles": "CCO"},
+            {"molecule_id": "ethanol-b", "smiles": "OCC"},
+            {"molecule_id": "lactate-r", "smiles": "C[C@@H](O)C(=O)O"},
+            {"molecule_id": "lactate-s", "smiles": "C[C@H](O)C(=O)O"},
+        ]
+    )
+
+    summary = summarize_results(results)
+    assert summary["valid_molecules"] == 4
+    assert summary["unique_canonical_structures"] == 3
+    assert summary["duplicate_structure_groups"] == 1
+    assert summary["duplicate_structure_records"] == 1
