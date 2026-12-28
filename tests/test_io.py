@@ -152,3 +152,30 @@ def test_similarity_writers_preserve_rank_and_run_metadata(tmp_path) -> None:
     assert rows[0]["rank"] == "1"
     assert payload["summary"]["invalid_candidates"] == 1
     assert payload["method"]["fingerprint"] == "Morgan"
+
+
+def test_json_report_lists_exact_canonical_duplicates_without_collapsing_stereo(tmp_path) -> None:
+    results = screen_records(
+        [
+            {"molecule_id": "ethanol-b", "smiles": "OCC"},
+            {"molecule_id": "ethanol-a", "smiles": "CCO"},
+            {"molecule_id": "lactate-r", "smiles": "C[C@@H](O)C(=O)O"},
+            {"molecule_id": "lactate-s", "smiles": "C[C@H](O)C(=O)O"},
+        ]
+    )
+    report = tmp_path / "duplicate-structures.json"
+
+    write_report_json(report, results, ScreeningConfig(), "input.csv")
+
+    payload = json.loads(report.read_text(encoding="utf-8"))
+    assert payload["duplicate_structures"] == [
+        {
+            "canonical_smiles": "CCO",
+            "molecule_count": 2,
+            "molecule_ids": ["ethanol-a", "ethanol-b"],
+        }
+    ]
+    assert payload["summary"]["unique_canonical_structures"] == 3
+    assert payload["summary"]["duplicate_structure_groups"] == 1
+    assert payload["summary"]["duplicate_structure_records"] == 1
+    assert "isomeric SMILES equality" in payload["duplicate_structure_method"]
