@@ -27,3 +27,18 @@
 ## Scientific scope decision
 
 The starter repository did not specify targets, assays, training data, or validated prediction models. MOLE therefore implements transparent descriptor analysis and rule-based prioritization only. It does not invent binding, potency, toxicity, ADMET, or clinical predictions.
+
+
+## 2026-12-28 development cycle
+
+- [x] Inspect the live default branch, repository metadata, source tree, test suites, CI configuration, recent commits, branches, and pull requests.
+- [x] Diagnose the latest main-branch CI failure: Ruff E501 in the generic-scaffold CLI output.
+- [x] Create a dedicated development branch from the inspected main head and fix the line-length violation in a separate commit.
+- [x] Add a public Morgan/Tanimoto similarity API with chirality-aware fingerprints, bounded options, collision-safe IDs, deterministic ranking, and invalid-candidate diagnostics.
+- [x] Integrate similarity ranking with the CLI, atomic CSV export, JSON provenance, and package-level exports.
+- [x] Add API, CLI, and I/O regression tests for ranking, chirality, invalid rows, thresholds, bounds, duplicate IDs, and report serialization.
+- [x] Document the similarity method, scientific limitations, and prioritized development roadmap.
+- [ ] Complete GitHub Actions CI for the latest pull-request head and resolve any failures discovered by the matrix.
+- [ ] Complete the final changed-file review and record the final pull-request head.
+
+See [docs/development-roadmap.md](docs/development-roadmap.md) for the prioritized 32-item roadmap and [docs/similarity.md](docs/similarity.md) for the implemented method.
