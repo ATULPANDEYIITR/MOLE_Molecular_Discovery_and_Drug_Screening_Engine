@@ -173,6 +173,24 @@ def write_report_json(
         ),
         key=lambda item: (-item["molecule_count"], item["scaffold"]),
     )[:10]
+    canonical_groups: dict[str, list[str]] = {}
+    for result in ranked:
+        if result.canonical_smiles:
+            canonical_groups.setdefault(result.canonical_smiles, []).append(result.molecule_id)
+    duplicate_structures = sorted(
+        (
+            {
+                "canonical_smiles": canonical_smiles,
+                "molecule_count": len(molecule_ids),
+                "molecule_ids": sorted(
+                    molecule_ids, key=lambda value: (value.casefold(), value)
+                ),
+            }
+            for canonical_smiles, molecule_ids in canonical_groups.items()
+            if len(molecule_ids) > 1
+        ),
+        key=lambda item: (-item["molecule_count"], item["canonical_smiles"]),
+    )
     payload = {
         "engine": "MOLE",
         "engine_version": "0.1.0",
@@ -185,6 +203,10 @@ def write_report_json(
         "structural_alert_catalogs": ["PAINS", "BRENK", "NIH"],
         "scaffold_method": "RDKit Bemis-Murcko scaffold decomposition",
         "top_scaffolds": top_scaffolds,
+        "duplicate_structure_method": (
+            "RDKit canonical isomeric SMILES equality; no salt or tautomer normalization"
+        ),
+        "duplicate_structures": duplicate_structures,
         "summary": summarize_results(results),
         "criteria": config.as_dict(),
         "ranking_metric": "RDKit QED (drug-likeness estimate), descending",
