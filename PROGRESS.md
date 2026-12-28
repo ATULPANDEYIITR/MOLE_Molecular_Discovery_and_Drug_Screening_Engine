@@ -93,3 +93,17 @@
 - Confirm completed GitHub Actions result for the latest PR head, including all Python matrix jobs, tests, build, and CLI smoke test.
 - Review the final PR diff and update this log with final run IDs and any remediation commits.
 - PR #1 is intentionally a draft and has not been merged.
+
+
+## 2026-12-28 — additional data-quality and CI fixes
+
+- Added exact canonical-isomeric-SMILES duplicate counts to screening summaries: unique structures, duplicate groups, and extra duplicate records.
+- Added JSON duplicate-group provenance with canonical SMILES, molecule counts, and sorted molecule IDs. Duplicate records remain present; no silent deduplication occurs.
+- Added regression tests demonstrating that CCO and OCC are duplicates but distinct lactic-acid stereoisomers remain separate.
+- Updated README, architecture, changelog, roadmap, and plan to describe this audit behavior and its limits.
+- Repaired the architecture document structure and marked exact-structure reporting implemented in the roadmap.
+- PR run 52221647201 failed at Ruff I001 in src/mole/similarity.py. The diagnostic requested sorted relative imports. Fixed in commit 1f66a50a589b19af8217a33c9d681ff261de8af7.
+- Earlier PR run 52221529608 also failed at Ruff I001 in src/mole/similarity.py; later commits include the same focused correction.
+- Run 52222011054 checked the previous pre-lint-fix head c98c2ff221d36e8f8cc4c2d57ac56e4b22f989a3 and is not a validation result for the corrected head.
+- Full local repository tests still cannot run because a Git clone cannot resolve github.com from this execution container. The isolated similarity engine test harness passed 18 tests. A static scan of all tracked Python files in the branch found no lines over 100 characters.
+- Latest code head after Ruff import-order correction: 1f66a50a589b19af8217a33c9d681ff261de8af7. Full CI for that exact head remains to be verified.
