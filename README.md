@@ -11,6 +11,7 @@ MOLE is a local, reproducible cheminformatics command-line tool built on [RDKit]
 - Apply Lipinski's rule of five (zero or one violation passes) and Veber-style limits (at most 10 rotatable bonds and TPSA at most 140 Å² by default).
 - Screen batches from UTF-8 CSV files, retain invalid structures with row-level errors, and rank valid molecules by QED.
 - Export detailed CSV results and an optional JSON summary containing criteria, RDKit version, counts, top candidates, and limitations.
+- Rank candidate datasets against a query SMILES using chirality-aware Morgan fingerprints and Tanimoto similarity, with configurable radius, fingerprint size, minimum score, and top-k results.
 - Bound input size and row counts, generate collision-free IDs, reject duplicate explicit IDs, escape spreadsheet-formula-like text fields in CSV exports, and write output files atomically.
 
 ## Requirements
@@ -79,10 +80,26 @@ mole screen --input data/sample_molecules.csv --output results/screened.csv --fa
 
 Invalid structures remain in the results CSV. Their `valid` field is false and `error` describes the parsing or validation problem. Valid rows receive a `rank` based on descending QED; output row order remains the same as input order. Text cells that begin with spreadsheet formula markers (`=`, `+`, `-`, or `@`) or control whitespace are prefixed with an apostrophe in the CSV export to reduce formula-injection risk when opened in spreadsheet software.
 
+### Molecular similarity search
+
+Rank candidate molecules against a reference structure using chirality-aware Morgan fingerprints and Tanimoto similarity:
+
+~~~bash
+mole similarity --query-smiles "CCO" --input data/sample_molecules.csv --output results/similarity.csv --report results/similarity.json --top-k 20 --min-similarity 0.30
+~~~
+
+The similarity CSV contains ranked valid candidates. The JSON report records the canonical query, RDKit version, fingerprint radius and size, threshold, top-k limit, invalid-candidate diagnostics, and explicit scientific limitations. Invalid candidate rows are reported rather than silently counted as valid. Scores measure fingerprint overlap only; they do not predict binding, potency, efficacy, toxicity, ADMET, or clinical suitability.
+
 ## Python API
 
 ```python
-from mole import ScreeningConfig, analyze_smiles, screen_records
+from mole import (
+    ScreeningConfig,
+    analyze_smiles,
+    rank_similar_molecules,
+    screen_records,
+    tanimoto_similarity,
+)
 
 result = analyze_smiles("CCO", molecule_id="ethanol")
 print(result.as_dict())
@@ -97,6 +114,14 @@ results = screen_records(
 )
 for molecule in results:
     print(molecule.molecule_id, molecule.qed, molecule.passes_all_filters)
+
+similarity = rank_similar_molecules(
+    "CCO",
+    [{"molecule_id": "propanol", "smiles": "CCCO"}],
+    min_similarity=0.2,
+)
+print(similarity.hits[0].molecule_id, similarity.hits[0].tanimoto_similarity)
+print(tanimoto_similarity("CCO", "CCCO"))
 ```
 
 `ScreeningConfig` supports `max_molecular_weight`, `max_logp`, `max_hydrogen_bond_donors`, `max_hydrogen_bond_acceptors`, `max_tpsa`, `max_rotatable_bonds`, and `max_smiles_length`. All numeric cut-offs must be finite; negative `max_logp` values are supported for stricter hydrophilic-compound screens. Invalid thresholds raise `ValueError`.
@@ -150,7 +175,7 @@ Input CSV files are limited to 10 MiB and 100,000 molecule records. Molecule IDs
 
 ## Architecture
 
-See [docs/architecture.md](docs/architecture.md) for the processing flow and module responsibilities. `src/mole` contains the package, `tests` contains unit and integration tests, and `.github/workflows/ci.yml` defines the Python CI matrix.
+See [docs/architecture.md](docs/architecture.md) for module responsibilities, [docs/similarity.md](docs/similarity.md) for fingerprint methodology, and [docs/development-roadmap.md](docs/development-roadmap.md) for prioritized development opportunities. `src/mole` contains the package, `tests` contains unit and integration tests, and `.github/workflows/ci.yml` defines the Python CI matrix.
 
 ## Development and tests
 
