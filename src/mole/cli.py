@@ -64,7 +64,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     f"Murcko scaffold: {result.murcko_scaffold_smiles or 'None (acyclic molecule)'}"
                 )
                 print(
-                    f"Generic scaffold: {result.generic_scaffold_smiles or 'None (acyclic molecule)'}"
+                    "Generic scaffold: "
+                    f"{result.generic_scaffold_smiles or 'None (acyclic molecule)'}"
                 )
                 if result.structural_alerts:
                     print(f"Structural alerts ({len(result.structural_alerts)}):")
